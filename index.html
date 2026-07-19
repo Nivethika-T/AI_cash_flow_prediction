@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GramCash — AI Cash Flow Guardian for Rural Micro-Enterprises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --ink:#1F2A44;
+    --ink-soft:#3A4560;
+    --paper:#F5EFE2;
+    --paper-2:#EFE7D4;
+    --paper-line:#D9CCAA;
+    --turmeric:#D9A441;
+    --turmeric-dark:#8C6620;
+    --leaf:#3E6B4E;
+    --leaf-bg:#DCE9DD;
+    --rust:#A0432C;
+    --rust-bg:#F3DCD3;
+    --muted:#6B6459;
+    --card:#FFFDF7;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(217,164,65,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(217,164,65,0.05), transparent 40%);
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto; padding:0 16px 60px;}
+
+  /* Top nav */
+  .topnav{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink); border-bottom:1px solid rgba(245,239,226,0.15);
+    padding:14px 16px;
+  }
+  .topnav-inner{max-width:1080px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;}
+  .brand{display:flex; align-items:center; gap:12px; cursor:pointer;}
+  .brand-mark{
+    width:36px;height:36px;border-radius:8px;
+    background:var(--turmeric); color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Rozha One', serif; font-size:19px;
+    flex-shrink:0;
+  }
+  .brand h1{font-family:'Rozha One', serif; font-size:20px; font-weight:400; margin:0; color:var(--paper);}
+  .nav-links{display:flex; gap:4px; flex-wrap:wrap;}
+  .nav-links a{
+    color:#C9C2AC; text-decoration:none; font-size:13.5px; font-weight:500;
+    padding:8px 12px; border-radius:7px; cursor:pointer; transition:all .15s ease;
+  }
+  .nav-links a:hover{background:rgba(245,239,226,0.08); color:var(--paper);}
+  .nav-links a.active{background:var(--turmeric); color:var(--ink);}
+
+  /* Pages */
+  .page{display:none; padding-top:28px;}
+  .page.active{display:block;}
+
+  /* Hero / Home */
+  .hero{color:var(--paper); text-align:center; padding:36px 12px 30px; border-bottom:1px solid rgba(245,239,226,0.15); margin-bottom:30px;}
+  .hero .tag{
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+    color:var(--turmeric); border:1px dashed rgba(217,164,65,0.5);
+    padding:6px 10px; border-radius:6px; text-transform:uppercase; letter-spacing:1px;
+    display:inline-block; margin-bottom:16px;
+  }
+  .hero h2{font-family:'Rozha One', serif; font-size:34px; font-weight:400; margin:0 0 12px; letter-spacing:0.3px;}
+  .hero p{color:#C9C2AC; font-size:15px; max-width:560px; margin:0 auto 22px; line-height:1.6;}
+  .hero-ctas{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .btn{
+    font-family:'Inter'; font-weight:600; font-size:13.5px; padding:11px 20px;
+    border-radius:8px; border:none; cursor:pointer; transition:all .15s ease;
+  }
+  .btn-primary{background:var(--turmeric); color:var(--ink);}
+  .btn-primary:hover{background:#c9963c;}
+  .btn-ghost{background:transparent; color:var(--paper); border:1px solid rgba(245,239,226,0.35);}
+  .btn-ghost:hover{background:rgba(245,239,226,0.08);}
+
+  .section-label{color:var(--paper); font-size:13px; text-transform:uppercase; letter-spacing:1px; margin:0 0 14px; font-weight:600;}
+
+  /* Enterprise cards (home + insights) */
+  .ent-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:10px;}
+  @media(max-width:760px){.ent-cards{grid-template-columns:1fr;}}
+  .ent-card{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:12px;
+    padding:18px; cursor:pointer; transition:all .15s ease;
+  }
+  .ent-card:hover{border-color:var(--turmeric); transform:translateY(-2px);}
+  .ent-card-top{display:flex; align-items:center; gap:12px; margin-bottom:12px;}
+  .ent-icon{width:40px;height:40px;border-radius:50%; background:var(--paper-2); display:flex;align-items:center;justify-content:center; font-size:19px; flex-shrink:0;}
+  .ent-card-name{font-weight:600; font-size:14.5px;}
+  .ent-card-type{font-size:12px; color:var(--muted);}
+  .ent-card-foot{display:flex; justify-content:space-between; align-items:center; margin-top:6px;}
+  .ent-card-bal{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:16px;}
+  .badge{
+    font-size:11px; font-weight:700; padding:4px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:0.3px;
+  }
+  .badge-high{background:var(--rust-bg); color:var(--rust);}
+  .badge-medium{background:#F5E9CF; color:var(--turmeric-dark);}
+  .badge-safe{background:var(--leaf-bg); color:var(--leaf);}
+  .ent-card-arrow{font-size:12px; color:var(--muted); margin-top:10px;}
+
+  /* Tabs on dashboard */
+  .tabs{display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap;}
+  .tab{
+    flex:1; min-width:200px;
+    background:var(--card); border:1px solid var(--paper-line);
+    border-radius:10px; padding:14px 16px; cursor:pointer;
+    display:flex; align-items:center; gap:12px;
+    transition:all .15s ease;
+  }
+  .tab:hover{border-color:var(--turmeric);}
+  .tab.active{background:var(--ink); border-color:var(--ink);}
+  .tab-icon{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--paper-2); display:flex;align-items:center;justify-content:center;
+    font-size:19px; flex-shrink:0;
+  }
+  .tab.active .tab-icon{background:var(--turmeric);}
+  .tab-name{font-weight:600; font-size:14.5px;}
+  .tab-type{font-size:12px; color:var(--muted);}
+  .tab.active .tab-name{color:var(--paper);}
+  .tab.active .tab-type{color:#B9B195;}
+
+  .grid{display:grid; grid-template-columns:1fr 1.55fr; gap:20px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card); border:1px solid var(--paper-line);
+    border-radius:12px; padding:20px;
+  }
+  .card h2{
+    font-family:'Rozha One', serif; font-weight:400; font-size:18px;
+    margin:0 0 14px; color:var(--ink);
+    display:flex; align-items:center; gap:8px;
+  }
+  .card h2 small{
+    font-family:'Inter'; font-size:11px; color:var(--muted); font-weight:500;
+    text-transform:uppercase; letter-spacing:0.5px;
+  }
+
+  .ledger-list{
+    max-height:430px; overflow-y:auto;
+    background-image:repeating-linear-gradient(
+      to bottom, transparent, transparent 43px, var(--paper-line) 44px
+    );
+  }
+  .ledger-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:9px 4px; font-size:13px;
+  }
+  .ledger-date{color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; width:78px; flex-shrink:0;}
+  .ledger-desc{flex:1; font-size:13px;}
+  .ledger-amt{font-family:'JetBrains Mono',monospace; font-weight:500; text-align:right; width:90px;}
+  .amt-in{color:var(--leaf);}
+  .amt-out{color:var(--rust);}
+
+  .balance-row{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:10px;}
+  .balance-num{font-family:'JetBrains Mono', monospace; font-size:34px; font-weight:700; color:var(--ink);}
+  .balance-label{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;}
+  .trend-pill{
+    font-size:12px; font-weight:600; padding:5px 10px; border-radius:20px;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .trend-up{background:var(--leaf-bg); color:var(--leaf);}
+  .trend-down{background:var(--rust-bg); color:var(--rust);}
+  canvas{max-height:230px;}
+
+  .legend-row{display:flex; gap:18px; font-size:12px; color:var(--muted); margin:10px 0 4px;}
+  .legend-row span{display:flex; align-items:center; gap:6px;}
+  .dot{width:20px; height:0; border-top:3px solid; display:inline-block;}
+
+  .risk-wrap{margin-top:18px;}
+  .risk-stamp{
+    display:inline-flex; align-items:center; gap:8px;
+    border:2px solid var(--rust); color:var(--rust);
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:12.5px;
+    padding:8px 14px; border-radius:6px; text-transform:uppercase;
+    transform:rotate(-2deg); margin:0 10px 10px 0;
+    background:rgba(160,67,44,0.04);
+  }
+  .risk-stamp.medium{border-color:var(--turmeric-dark); color:var(--turmeric-dark); background:rgba(140,102,32,0.05); transform:rotate(1.5deg);}
+  .risk-stamp.safe{border-color:var(--leaf); color:var(--leaf); background:rgba(62,107,78,0.05); transform:rotate(-1deg);}
+  .risk-detail{
+    font-family:'Inter'; font-weight:400; text-transform:none;
+    font-size:12.5px; color:var(--ink-soft); margin:-4px 0 12px 2px;
+  }
+
+  .note{
+    border:1px dashed var(--paper-line); border-radius:8px; padding:14px 16px;
+    font-size:13.5px; line-height:1.6; margin-top:16px; background:var(--paper-2);
+    color:var(--ink-soft);
+  }
+  .note b{color:var(--ink);}
+  .dash-actions{display:flex; justify-content:flex-end; margin-bottom:14px;}
+
+  /* Add entry form */
+  .form-card{max-width:520px; margin:0 auto;}
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-size:13px; font-weight:600; margin-bottom:8px; color:var(--ink);}
+  .field select, .field input{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--paper-line);
+    font-family:'Inter'; font-size:14px; background:#fff; color:var(--ink);
+  }
+  .field input:focus{outline:none; border-color:var(--turmeric);}
+  .field-hint{font-size:11.5px; color:var(--muted); margin-top:5px;}
+  .form-row{display:flex; gap:14px;}
+  .form-row .field{flex:1;}
+
+  .ent-pills{display:flex; gap:8px; flex-wrap:wrap;}
+  .ent-pill{
+    flex:1; min-width:140px; display:flex; align-items:center; gap:9px;
+    padding:10px 12px; border:1px solid var(--paper-line); border-radius:9px;
+    cursor:pointer; background:#fff; transition:all .15s ease;
+  }
+  .ent-pill:hover{border-color:var(--turmeric);}
+  .ent-pill.active{border-color:var(--turmeric); background:var(--paper-2);}
+  .ent-pill-icon{width:32px;height:32px;border-radius:50%; background:var(--paper-2); display:flex;align-items:center;justify-content:center; font-size:15px; flex-shrink:0;}
+  .ent-pill.active .ent-pill-icon{background:var(--turmeric);}
+  .ent-pill-name{font-weight:600; font-size:12.5px; line-height:1.3;}
+
+  .amount-field{position:relative;}
+  .amount-field .prefix{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-weight:600; font-size:14px; pointer-events:none;}
+  .amount-field input{padding-left:26px;}
+  .chip-row{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+  .chip{
+    font-size:11.5px; padding:5px 10px; border-radius:20px; border:1px solid var(--paper-line);
+    background:#fff; cursor:pointer; color:var(--ink-soft); transition:all .15s ease; user-select:none;
+  }
+  .chip:hover{border-color:var(--turmeric); color:var(--ink); background:var(--paper-2);}
+
+  .preview-box{
+    background:var(--paper-2); border:1px dashed var(--paper-line); border-radius:8px;
+    padding:14px 16px; margin-bottom:18px;
+  }
+  .preview-row{display:flex; justify-content:space-between; font-size:13px; padding:5px 0; color:var(--ink-soft);}
+  .preview-row:last-child{margin-top:4px; padding-top:10px; border-top:1px solid var(--paper-line); font-weight:700; color:var(--ink); font-size:14px;}
+  .preview-val{font-family:'JetBrains Mono',monospace;}
+
+  /* Loan readiness */
+  .score-card{max-width:640px; margin:0 auto;}
+  .score-top{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:18px;}
+  .score-meter{width:100%; height:14px; border-radius:8px; background:var(--paper-2); overflow:hidden; margin-bottom:6px;}
+  .score-fill{height:100%; border-radius:8px; transition:width .3s ease;}
+  .score-scale{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-bottom:24px;}
+
+  .factor-row{margin-bottom:16px;}
+  .factor-head{display:flex; justify-content:space-between; align-items:baseline; font-size:13px; font-weight:600; margin-bottom:6px;}
+  .factor-head span:last-child{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12.5px;}
+  .factor-bar{height:8px; border-radius:6px; background:var(--paper-2); overflow:hidden;}
+  .factor-fill{height:100%; border-radius:6px;}
+  .factor-note{font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.5;}
+
+  .loan-amount-box{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    background:var(--paper-2); border:1px dashed var(--paper-line); border-radius:8px;
+    padding:16px 18px; margin-top:22px;
+  }
+  .loan-amount-label{font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted);}
+  .loan-amount-val{font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700; color:var(--ink);}
+
+  /* About page */
+  .about-card{max-width:680px; margin:0 auto;}
+  .about-card ol{padding-left:20px; line-height:1.8;}
+  .about-card li{margin-bottom:10px;}
+  .about-card p{line-height:1.75; font-size:14.5px; color:var(--ink-soft);}
+
+  /* Toast */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper); padding:12px 20px; border-radius:8px;
+    font-size:13.5px; font-weight:500; border:1px solid var(--turmeric);
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:100;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  footer{text-align:center; color:#8B8672; font-size:12px; margin-top:26px;}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="topnav-inner">
+    <div class="brand" onclick="navigate('home')">
+      <div class="brand-mark">ग</div>
+      <h1>GramCash</h1>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a data-page="home">Home</a>
+      <a data-page="dashboard">Dashboard</a>
+      <a data-page="add">Add entry</a>
+      <a data-page="credit">Loan readiness</a>
+      <a data-page="about">How it works</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME PAGE -->
+  <div class="page" id="page-home">
+    <div class="hero">
+      <div class="tag">AI for Rural Finance — Demo</div>
+      <h2>The shopkeeper's khata, turned into a forecast</h2>
+      <p>Rural micro-enterprises run on memory and paper ledgers, with no way to see a cash shortage coming. GramCash reads the daily passbook and flags risk 14 days ahead — on-device, no internet required.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="navigate('dashboard')">Open dashboard</button>
+        <button class="btn btn-ghost" onclick="navigate('add')">Add a transaction</button>
+      </div>
+    </div>
+
+    <p class="section-label">Pick an enterprise to inspect</p>
+    <div class="ent-cards" id="homeCards"></div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page" id="page-dashboard">
+    <div class="dash-actions">
+      <button class="btn btn-ghost" style="color:var(--ink); border-color:var(--paper-line);" onclick="navigate('add')">+ Add entry</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Passbook <small id="ledgerSub">last 12 entries</small></h2>
+        <div class="ledger-list" id="ledgerList"></div>
+      </div>
+
+      <div class="card">
+        <div class="balance-row">
+          <div>
+            <div class="balance-label">Current cash on hand</div>
+            <div class="balance-num" id="balanceNum">₹0</div>
+          </div>
+          <div class="trend-pill" id="trendPill">—</div>
+        </div>
+
+        <div class="legend-row">
+          <span><span class="dot" style="border-color:var(--ink)"></span>Actual</span>
+          <span><span class="dot" style="border-color:var(--turmeric); border-top-style:dashed;"></span>AI forecast (14 days)</span>
+        </div>
+        <div style="position:relative; height:230px;">
+          <canvas id="cashChart" role="img" aria-label="Line chart of actual and forecasted daily cash balance"></canvas>
+        </div>
+
+        <div class="risk-wrap" id="riskWrap"></div>
+        <div class="note" id="recoNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD ENTRY PAGE -->
+  <div class="page" id="page-add">
+    <p class="section-label">Log today's cash flow</p>
+    <div class="card form-card">
+      <div class="field">
+        <label>Enterprise</label>
+        <div class="ent-pills" id="addEntPills"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Income received</label>
+          <div class="amount-field">
+            <span class="prefix">₹</span>
+            <input type="number" id="addIncome" placeholder="0" min="0" oninput="updateAddPreview()" />
+          </div>
+          <div class="chip-row">
+            <span class="chip" onclick="bumpAmount('addIncome',500)">+500</span>
+            <span class="chip" onclick="bumpAmount('addIncome',1000)">+1,000</span>
+            <span class="chip" onclick="bumpAmount('addIncome',2000)">+2,000</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Expense paid</label>
+          <div class="amount-field">
+            <span class="prefix">₹</span>
+            <input type="number" id="addExpense" placeholder="0" min="0" oninput="updateAddPreview()" />
+          </div>
+          <div class="chip-row">
+            <span class="chip" onclick="bumpAmount('addExpense',500)">+500</span>
+            <span class="chip" onclick="bumpAmount('addExpense',1000)">+1,000</span>
+            <span class="chip" onclick="bumpAmount('addExpense',2000)">+2,000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-box" id="previewBox"></div>
+
+      <div class="field">
+        <label>Note (optional)</label>
+        <input type="text" id="addNote" placeholder="e.g. restocked sugar and oil" />
+        <div class="field-hint">Entry is added as the next day in the passbook.</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitEntry()">Save entry &amp; view forecast</button>
+    </div>
+  </div>
+
+  <!-- LOAN READINESS PAGE -->
+  <div class="page" id="page-credit">
+    <p class="section-label">Loan readiness — pick an enterprise</p>
+    <div class="tabs" id="creditTabs"></div>
+
+    <div class="card score-card">
+      <div class="score-top">
+        <div>
+          <div class="balance-label">Cash flow health score</div>
+          <div class="balance-num" id="scoreNum">0</div>
+        </div>
+        <span class="badge" id="eligBadge">—</span>
+      </div>
+      <div class="score-meter"><div class="score-fill" id="scoreFill" style="width:0%; background:var(--leaf);"></div></div>
+      <div class="score-scale"><span>0 · high risk</span><span>50 · needs review</span><span>100 · strong</span></div>
+
+      <div id="factorList"></div>
+
+      <div class="loan-amount-box">
+        <div>
+          <div class="loan-amount-label">Suggested working-capital loan</div>
+          <div class="loan-amount-val" id="loanAmountVal">₹0</div>
+        </div>
+        <button class="btn btn-primary" onclick="navigate('dashboard')">View full forecast</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT PAGE -->
+  <div class="page" id="page-about">
+    <p class="section-label">How the AI forecast works</p>
+    <div class="card about-card">
+      <p>GramCash runs entirely on-device — no cloud model, no data leaving the phone. This matters in rural areas with patchy connectivity. It uses three lightweight, explainable steps instead of a heavy black-box model:</p>
+      <ol>
+        <li><b>Trend</b> — a linear regression over the last 21 days of net cash flow, to see if the business is drifting up or down.</li>
+        <li><b>Seasonality</b> — average net flow per day-of-week (e.g. market day, Sunday) over the full history, so recurring highs and lows repeat correctly in the forecast.</li>
+        <li><b>Smoothing</b> — a weighted moving average dampens one-off spikes so a single big sale doesn't distort the forecast.</li>
+      </ol>
+      <p>The forecasted daily balance is then checked against four rural-specific risk rules: <b>cash shortage</b> (balance dips below zero), <b>high burn</b> (expenses too close to income), <b>irregular income</b> (unpredictable day-to-day swings common with seasonal trades), and <b>loan repayment risk</b> (a known upcoming due date the projected balance can't cover).</p>
+      <p style="text-align:center; margin-top:22px;">
+        <button class="btn btn-primary" onclick="navigate('dashboard')">Try it on the dashboard</button>
+      </p>
+    </div>
+  </div>
+
+  <footer>Prototype for "AI-Driven Cash Flow Prediction &amp; Risk Flagging for Rural Micro Enterprises" · simulated data</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ---------- seeded random ---------- */
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const START_DATE = new Date(2026, 4, 1);
+function dateFor(i){ const d = new Date(START_DATE); d.setDate(d.getDate()+i); return d; }
+function fmtDate(d){ return d.toLocaleDateString('en-IN', {day:'2-digit', month:'short'}); }
+function inr(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+const HIST_DAYS = 45;
+const FORECAST_DAYS = 14;
+
+/* ---------- enterprise configs ---------- */
+const enterprises = [
+  {
+    id:'kirana', icon:'🏪', name:"Ramesh Kirana Store", type:'Grocery shop, Dindigul district',
+    openingBalance:9000, seed:11,
+    gen(i, rng){
+      const dow = dateFor(i).getDay();
+      const marketBoost = dow===3 ? 1.7 : (dow===0 ? 0.55 : 1);
+      const decline = 1 - (i*0.004);
+      const income = Math.max(250, (1750*decline*marketBoost) + (rng()-0.5)*300);
+      const restock = (i%10===9) ? 2400 : 0;
+      const expense = Math.max(200, 1350 + restock + (rng()-0.5)*180);
+      return {income, expense};
+    },
+    liability:null
+  },
+  {
+    id:'dairy', icon:'🐄', name:"Lakshmi Dairy Farm", type:'Milk & ghee supply, Palani road',
+    openingBalance:13000, seed:47,
+    gen(i, rng){
+      const dow = dateFor(i).getDay();
+      const monsoonDip = (i>=18 && i<=30) ? 0.6 : 1;
+      const income = Math.max(300, 2100*monsoonDip*(dow===0?0.8:1) + (rng()-0.5)*220);
+      const expense = Math.max(300, 1550 + (rng()-0.5)*160);
+      return {income, expense};
+    },
+    liability:{ dayFromToday:8, amount:15500, label:'Cattle-feed loan EMI' }
+  },
+  {
+    id:'tailor', icon:'✂️', name:"Suresh Tailoring", type:'Custom stitching, market street',
+    openingBalance:5200, seed:83,
+    gen(i, rng){
+      const festival = rng() < 0.14;
+      const income = festival ? (2600 + rng()*1400) : Math.max(150, 750 + (rng()-0.5)*900);
+      const expense = Math.max(150, 680 + (rng()-0.5)*140);
+      return {income, expense};
+    },
+    liability:null
+  }
+];
+
+/* ---------- data generation (runs once per enterprise) ---------- */
+function buildHistory(ent){
+  const rng = mulberry32(ent.seed);
+  let bal = ent.openingBalance;
+  const rows = [];
+  for(let i=0;i<HIST_DAYS;i++){
+    const {income, expense} = ent.gen(i, rng);
+    const net = income - expense;
+    bal += net;
+    rows.push({date:dateFor(i), income, expense, net, balance:bal});
+  }
+  return rows;
+}
+enterprises.forEach(ent=>{ ent._history = buildHistory(ent); });
+
+/* ---------- add a new ledger entry ---------- */
+function addEntry(ent, income, expense){
+  const hist = ent._history;
+  const last = hist[hist.length-1];
+  const date = new Date(last.date);
+  date.setDate(date.getDate()+1);
+  const net = income - expense;
+  const balance = last.balance + net;
+  hist.push({date, income, expense, net, balance});
+}
+
+/* ---------- forecast engine ---------- */
+function forecast(history){
+  const N = history.length;
+  const lastBal = history[N-1].balance;
+
+  const win = history.slice(-21);
+  const n = win.length;
+  const xs = win.map((_,idx)=>idx);
+  const ys = win.map(r=>r.net);
+  const xMean = xs.reduce((a,b)=>a+b,0)/n;
+  const yMean = ys.reduce((a,b)=>a+b,0)/n;
+  let num=0, den=0;
+  for(let k=0;k<n;k++){ num += (xs[k]-xMean)*(ys[k]-yMean); den += (xs[k]-xMean)**2; }
+  const slope = den===0 ? 0 : num/den;
+
+  const dowTotals = {}, dowCounts = {};
+  history.forEach(r=>{
+    const d = r.date.getDay();
+    dowTotals[d] = (dowTotals[d]||0) + r.net;
+    dowCounts[d] = (dowCounts[d]||0) + 1;
+  });
+  const overallAvg = history.reduce((a,r)=>a+r.net,0)/N;
+  const dowFactor = {};
+  for(let d=0; d<7; d++){
+    const avg = dowCounts[d] ? dowTotals[d]/dowCounts[d] : overallAvg;
+    dowFactor[d] = overallAvg!==0 ? avg/overallAvg : 1;
+  }
+
+  const recent = history.slice(-10);
+  let wsum=0, wtotal=0;
+  recent.forEach((r,idx)=>{ const w = idx+1; wsum += r.net*w; wtotal += w; });
+  const movingAvg = wtotal? wsum/wtotal : overallAvg;
+
+  const rows = [];
+  let bal = lastBal;
+  for(let f=1; f<=FORECAST_DAYS; f++){
+    const date = new Date(history[N-1].date);
+    date.setDate(date.getDate()+f);
+    const trendAdj = movingAvg + slope*f;
+    const seasAdj = trendAdj * (dowFactor[date.getDay()] ?? 1);
+    bal += seasAdj;
+    rows.push({date, net:seasAdj, balance:bal});
+  }
+  return {rows, slope, movingAvg};
+}
+
+/* ---------- risk rules ---------- */
+function assessRisks(ent, history, fc){
+  const risks = [];
+  const minForecastBal = Math.min(...fc.rows.map(r=>r.balance));
+  const minDayIdx = fc.rows.findIndex(r=>r.balance===minForecastBal);
+
+  if(minForecastBal < 1500){
+    risks.push({
+      level:'high', title:'Cash shortage risk',
+      detail:`Projected balance dips to ${inr(minForecastBal)} around ${fmtDate(fc.rows[minDayIdx].date)} — below a safe working-capital buffer.`
+    });
+  }
+
+  const last14 = history.slice(-14);
+  const avgIncome = last14.reduce((a,r)=>a+r.income,0)/last14.length;
+  const avgExpense = last14.reduce((a,r)=>a+r.expense,0)/last14.length;
+  const burnRatio = avgExpense/avgIncome;
+  if(burnRatio > 0.85){
+    risks.push({
+      level:'medium', title:'High burn risk',
+      detail:`Expenses are running at ${(burnRatio*100).toFixed(0)}% of income over the last 2 weeks — very little margin left each day.`
+    });
+  }
+
+  const last30 = history.slice(-30);
+  const meanInc = last30.reduce((a,r)=>a+r.income,0)/last30.length;
+  const variance = last30.reduce((a,r)=>a+(r.income-meanInc)**2,0)/last30.length;
+  const cv = Math.sqrt(variance)/meanInc;
+  if(cv > 0.5){
+    risks.push({
+      level:'medium', title:'Irregular income risk',
+      detail:`Daily income swings by roughly ${(cv*100).toFixed(0)}% around the average — hard to plan weekly cash needs.`
+    });
+  }
+
+  if(ent.liability){
+    const dueRow = fc.rows[ent.liability.dayFromToday-1];
+    if(dueRow && dueRow.balance < ent.liability.amount){
+      risks.push({
+        level:'high', title:'Loan repayment risk',
+        detail:`${ent.liability.label} of ${inr(ent.liability.amount)} is due ${fmtDate(dueRow.date)}, but projected balance that day is only ${inr(dueRow.balance)}.`
+      });
+    }
+  }
+
+  if(risks.length===0){
+    risks.push({level:'safe', title:'Healthy cash position', detail:'No red flags in the 14-day forecast — reserves stay comfortably positive.'});
+  }
+  return risks;
+}
+
+function topRiskFor(ent){
+  const fc = forecast(ent._history);
+  const risks = assessRisks(ent, ent._history, fc);
+  return risks.find(r=>r.level==='high') || risks.find(r=>r.level==='medium') || risks[0];
+}
+
+/* ---------- navigation ---------- */
+let currentEnterprise = enterprises[0];
+let chart;
+
+function navigate(pageName){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+pageName);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active', a.dataset.page===pageName));
+  window.scrollTo({top:0, behavior:'smooth'});
+  history.replaceState(null, '', '#'+pageName);
+
+  if(pageName==='dashboard') renderDashboard(currentEnterprise);
+  if(pageName==='credit') renderCredit(currentEnterprise);
+  if(pageName==='add') prefillAddForm();
+}
+document.querySelectorAll('.nav-links a').forEach(a=>{
+  a.addEventListener('click', ()=>navigate(a.dataset.page));
+});
+
+function goToEnterprise(id){
+  currentEnterprise = enterprises.find(e=>e.id===id);
+  navigate('dashboard');
+}
+
+/* ---------- home page cards ---------- */
+function renderHomeCards(){
+  const wrap = document.getElementById('homeCards');
+  wrap.innerHTML = '';
+  enterprises.forEach(ent=>{
+    const risk = topRiskFor(ent);
+    const badgeClass = risk.level==='high' ? 'badge-high' : risk.level==='medium' ? 'badge-medium' : 'badge-safe';
+    const el = document.createElement('div');
+    el.className = 'ent-card';
+    el.onclick = ()=>goToEnterprise(ent.id);
+    el.innerHTML = `
+      <div class="ent-card-top">
+        <div class="ent-icon">${ent.icon}</div>
+        <div>
+          <div class="ent-card-name">${ent.name}</div>
+          <div class="ent-card-type">${ent.type}</div>
+        </div>
+      </div>
+      <div class="ent-card-foot">
+        <span class="ent-card-bal">${inr(ent._history[ent._history.length-1].balance)}</span>
+        <span class="badge ${badgeClass}">${risk.title}</span>
+      </div>
+      <div class="ent-card-arrow">View 14-day forecast →</div>`;
+    wrap.appendChild(el);
+  });
+}
+
+/* ---------- dashboard tabs ---------- */
+const tabsEl = document.getElementById('tabs');
+enterprises.forEach((ent)=>{
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.id = 'tab-'+ent.id;
+  el.innerHTML = `<div class="tab-icon">${ent.icon}</div>
+    <div><div class="tab-name">${ent.name}</div><div class="tab-type">${ent.type}</div></div>`;
+  el.onclick = ()=>{ currentEnterprise = ent; renderDashboard(ent); };
+  tabsEl.appendChild(el);
+});
+
+function renderDashboard(ent){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+ent.id).classList.add('active');
+
+  const history = ent._history;
+  const fc = forecast(history);
+  const risks = assessRisks(ent, history, fc);
+
+  const ledgerList = document.getElementById('ledgerList');
+  ledgerList.innerHTML = '';
+  history.slice(-12).reverse().forEach(r=>{
+    const row = document.createElement('div');
+    row.className = 'ledger-row';
+    const netClass = r.net>=0 ? 'amt-in' : 'amt-out';
+    row.innerHTML = `<span class="ledger-date">${fmtDate(r.date)}</span>
+      <span class="ledger-desc">In ${inr(r.income)} · Out ${inr(r.expense)}</span>
+      <span class="ledger-amt ${netClass}">${r.net>=0?'+':'-'}${inr(Math.abs(r.net))}</span>`;
+    ledgerList.appendChild(row);
+  });
+
+  const currentBal = history[history.length-1].balance;
+  document.getElementById('balanceNum').textContent = inr(currentBal);
+  const projected = fc.rows[fc.rows.length-1].balance;
+  const pill = document.getElementById('trendPill');
+  if(projected >= currentBal){
+    pill.className='trend-pill trend-up'; pill.textContent = `↑ projected ${inr(projected)} in 14 days`;
+  } else {
+    pill.className='trend-pill trend-down'; pill.textContent = `↓ projected ${inr(projected)} in 14 days`;
+  }
+
+  const N = history.length;
+  const labels = [...history.map(r=>fmtDate(r.date)), ...fc.rows.map(r=>fmtDate(r.date))];
+  const actualData = [...history.map(r=>Math.round(r.balance)), ...Array(FORECAST_DAYS).fill(null)];
+  const forecastData = [...Array(N-1).fill(null), Math.round(history[N-1].balance), ...fc.rows.map(r=>Math.round(r.balance))];
+
+  if(chart) chart.destroy();
+  const ctx = document.getElementById('cashChart');
+  chart = new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'Actual', data:actualData, borderColor:'#1F2A44', backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:0.25, spanGaps:false },
+      { label:'AI forecast', data:forecastData, borderColor:'#D9A441', backgroundColor:'transparent', borderWidth:2, borderDash:[6,4], pointRadius:0, tension:0.25, spanGaps:false }
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ' ' + inr(c.parsed.y) } } },
+      scales:{
+        x:{ ticks:{ maxTicksLimit:8, color:'#6B6459', font:{size:10} }, grid:{ display:false } },
+        y:{ ticks:{ color:'#6B6459', font:{size:10}, callback:(v)=>'₹'+ (v/1000).toFixed(0)+'k' }, grid:{ color:'#E3D9C1' } }
+      }
+    }
+  });
+
+  const riskWrap = document.getElementById('riskWrap');
+  riskWrap.innerHTML = '';
+  risks.forEach(r=>{
+    const stampWrap = document.createElement('div');
+    const cls = r.level==='high' ? '' : r.level==='medium' ? 'medium' : 'safe';
+    stampWrap.innerHTML = `<div class="risk-stamp ${cls}">${r.level==='safe'?'✓':'⚠'} ${r.title}</div>
+      <div class="risk-detail">${r.detail}</div>`;
+    riskWrap.appendChild(stampWrap);
+  });
+
+  const note = document.getElementById('recoNote');
+  const highRisks = risks.filter(r=>r.level==='high');
+  if(highRisks.length){
+    note.innerHTML = `<b>Suggested action:</b> ${
+      highRisks[0].title==='Cash shortage risk'
+        ? 'Delay non-urgent stock purchases this week and collect any pending customer dues before the low point.'
+        : 'Set aside a fixed amount daily from now until the due date, or talk to the lender about a partial early payment.'
+    }`;
+  } else {
+    note.innerHTML = `<b>Suggested action:</b> Cash position looks stable — a good window to plan restocking or a small equipment upgrade.`;
+  }
+}
+
+/* ---------- add entry page ---------- */
+let selectedAddEntId = null;
+
+function prefillAddForm(){
+  selectedAddEntId = currentEnterprise.id;
+  const pillsWrap = document.getElementById('addEntPills');
+  pillsWrap.innerHTML = '';
+  enterprises.forEach(ent=>{
+    const pill = document.createElement('div');
+    pill.className = 'ent-pill' + (ent.id===selectedAddEntId ? ' active' : '');
+    pill.id = 'addpill-'+ent.id;
+    pill.innerHTML = `<div class="ent-pill-icon">${ent.icon}</div><div class="ent-pill-name">${ent.name}</div>`;
+    pill.onclick = ()=>selectAddEnt(ent.id);
+    pillsWrap.appendChild(pill);
+  });
+  document.getElementById('addIncome').value = '';
+  document.getElementById('addExpense').value = '';
+  document.getElementById('addNote').value = '';
+  updateAddPreview();
+}
+
+function selectAddEnt(id){
+  selectedAddEntId = id;
+  document.querySelectorAll('.ent-pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('addpill-'+id).classList.add('active');
+  updateAddPreview();
+}
+
+function bumpAmount(fieldId, amount){
+  const el = document.getElementById(fieldId);
+  el.value = (parseFloat(el.value) || 0) + amount;
+  updateAddPreview();
+}
+
+function updateAddPreview(){
+  const ent = enterprises.find(e=>e.id===selectedAddEntId) || currentEnterprise;
+  const income = parseFloat(document.getElementById('addIncome').value) || 0;
+  const expense = parseFloat(document.getElementById('addExpense').value) || 0;
+  const net = income - expense;
+  const currentBal = ent._history[ent._history.length-1].balance;
+  const newBal = currentBal + net;
+  const netClass = net>=0 ? 'amt-in' : 'amt-out';
+  document.getElementById('previewBox').innerHTML = `
+    <div class="preview-row"><span>Current balance — ${ent.name}</span><span class="preview-val">${inr(currentBal)}</span></div>
+    <div class="preview-row"><span>Net for this entry</span><span class="preview-val ${netClass}">${net>=0?'+':'-'}${inr(Math.abs(net))}</span></div>
+    <div class="preview-row"><span>New balance</span><span class="preview-val">${inr(newBal)}</span></div>`;
+}
+
+function submitEntry(){
+  const ent = enterprises.find(e=>e.id===selectedAddEntId);
+  const income = parseFloat(document.getElementById('addIncome').value) || 0;
+  const expense = parseFloat(document.getElementById('addExpense').value) || 0;
+  if(income===0 && expense===0){
+    showToast('Enter an income or expense amount first');
+    return;
+  }
+  addEntry(ent, income, expense);
+  currentEnterprise = ent;
+  navigate('dashboard');
+  showToast(`New entry added for ${ent.name}`);
+}
+
+/* ---------- loan readiness page ---------- */
+const creditTabsEl = document.getElementById('creditTabs');
+enterprises.forEach((ent)=>{
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.id = 'credittab-'+ent.id;
+  el.innerHTML = `<div class="tab-icon">${ent.icon}</div>
+    <div><div class="tab-name">${ent.name}</div><div class="tab-type">${ent.type}</div></div>`;
+  el.onclick = ()=>{ currentEnterprise = ent; renderCredit(ent); };
+  creditTabsEl.appendChild(el);
+});
+
+function computeCreditScore(ent){
+  const history = ent._history;
+  const fc = forecast(history);
+  const risks = assessRisks(ent, history, fc);
+
+  const last30 = history.slice(-30);
+  const meanInc = last30.reduce((a,r)=>a+r.income,0)/last30.length;
+  const variance = last30.reduce((a,r)=>a+(r.income-meanInc)**2,0)/last30.length;
+  const cv = meanInc ? Math.sqrt(variance)/meanInc : 1;
+  const stabilityScore = Math.max(0, Math.min(30, 30 - cv*40));
+
+  const last14 = history.slice(-14);
+  const avgIncome14 = last14.reduce((a,r)=>a+r.income,0)/last14.length;
+  const avgExpense14 = last14.reduce((a,r)=>a+r.expense,0)/last14.length;
+  const burnRatio = avgIncome14 ? avgExpense14/avgIncome14 : 1;
+  const burnScore = Math.max(0, Math.min(30, 30 - (burnRatio-0.5)*60));
+
+  const trendScore = Math.max(0, Math.min(20, 10 + Math.sign(fc.slope)*10));
+
+  const highCount = risks.filter(r=>r.level==='high').length;
+  const medCount = risks.filter(r=>r.level==='medium').length;
+  const penalty = highCount*15 + medCount*7;
+
+  const total = Math.max(0, Math.min(100, Math.round(stabilityScore + burnScore + trendScore + 20 - penalty)));
+
+  const monthlyNet = last30.reduce((a,r)=>a+r.net,0);
+  const suggestedLoan = Math.max(0, Math.round((monthlyNet*2*(total/100))/500)*500);
+
+  return {total, stabilityScore, burnScore, trendScore, cv, burnRatio, penalty, suggestedLoan, risks};
+}
+
+function barColor(pct){
+  if(pct>=66) return 'var(--leaf)';
+  if(pct>=33) return 'var(--turmeric-dark)';
+  return 'var(--rust)';
+}
+
+function renderCredit(ent){
+  document.querySelectorAll('#creditTabs .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('credittab-'+ent.id).classList.add('active');
+
+  const s = computeCreditScore(ent);
+
+  document.getElementById('scoreNum').textContent = s.total;
+  const fill = document.getElementById('scoreFill');
+  fill.style.width = s.total + '%';
+  fill.style.background = barColor(s.total);
+
+  const badge = document.getElementById('eligBadge');
+  if(s.total>=70){ badge.className='badge badge-safe'; badge.textContent='Eligible'; }
+  else if(s.total>=45){ badge.className='badge badge-medium'; badge.textContent='Needs review'; }
+  else{ badge.className='badge badge-high'; badge.textContent='Not recommended'; }
+
+  const stabPct = Math.round(s.stabilityScore/30*100);
+  const burnPct = Math.round(s.burnScore/30*100);
+  const trendPct = Math.round(s.trendScore/20*100);
+
+  document.getElementById('factorList').innerHTML = `
+    <div class="factor-row">
+      <div class="factor-head"><span>Income stability</span><span>${stabPct}%</span></div>
+      <div class="factor-bar"><div class="factor-fill" style="width:${stabPct}%; background:${barColor(stabPct)};"></div></div>
+      <div class="factor-note">Day-to-day income varies by roughly ${(s.cv*100).toFixed(0)}% — steadier income scores higher.</div>
+    </div>
+    <div class="factor-row">
+      <div class="factor-head"><span>Expense discipline</span><span>${burnPct}%</span></div>
+      <div class="factor-bar"><div class="factor-fill" style="width:${burnPct}%; background:${barColor(burnPct)};"></div></div>
+      <div class="factor-note">Expenses run at ${(s.burnRatio*100).toFixed(0)}% of income over the last 2 weeks.</div>
+    </div>
+    <div class="factor-row">
+      <div class="factor-head"><span>Cash flow trend</span><span>${trendPct}%</span></div>
+      <div class="factor-bar"><div class="factor-fill" style="width:${trendPct}%; background:${barColor(trendPct)};"></div></div>
+      <div class="factor-note">Based on the AI forecast's 21-day trend direction.</div>
+    </div>
+    <div class="factor-row">
+      <div class="factor-head"><span>Active risk flags</span><span>-${s.penalty} pts</span></div>
+      <div class="factor-note">${s.risks.map(r=>r.title).join(' · ')}</div>
+    </div>`;
+
+  document.getElementById('loanAmountVal').textContent = inr(s.suggestedLoan);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- init ---------- */
+renderHomeCards();
+const startPage = (location.hash || '#home').replace('#','');
+navigate(['home','dashboard','add','credit','about'].includes(startPage) ? startPage : 'home');
+</script>
+</body>
+</html>
